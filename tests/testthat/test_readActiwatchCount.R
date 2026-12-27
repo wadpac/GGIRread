@@ -12,6 +12,24 @@ test_that("Actiwatch csv is correctly read", {
   expect_equal(sum(D$data[, "sleep"], na.rm = TRUE), 55)
   expect_equal(sum(D$data[, "nonwear"], na.rm = TRUE), 797)
 })
+test_that("Actiwatch CSV returns the same event markers for Dutch and English headers", {
+  file = tempfile(fileext = ".csv")
+  on.exit(unlink(file))
+  # The reader looks for consecutive epochs near line 1000.
+  epoch = 1:1000
+  times = as.POSIXct("2020-01-01", tz = "UTC") + (epoch - 1) * 15
+  markers = as.integer(epoch %in% c(17, 952))
+  rows = paste(epoch, format(times, "%m/%d/%Y,%H:%M:%S", tz = "UTC"),
+               10, markers, sep = ",")
+  for (header in c("Epoch,Datum,Tijd,Activiteit,Markering",
+                   "Epoch,Date,Time,Activity,Marker")) {
+    writeLines(c(rep("metadata", 30), header, "", rows), file)
+    result = readActiwatchCount(file, desiredtz = "UTC")
+    expect_equal(colnames(result$data), c("counts", "marker"))
+    expect_equal(result$data[, "marker"], markers)
+    expect_equal(result$epochSize, 15)
+  }
+})
 test_that("Actiwatch awd is correctly read", {
   file = system.file("testfiles/Actiwatch.AWD", package = "GGIRread")
   D <- readActiwatchCount(filename = file, timeformat = "%d-%b-%Y %H:%M:%S",

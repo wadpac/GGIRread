@@ -36,6 +36,9 @@ readActiwatchCount = function(filename = NULL,
     colnames(D)[grep(pattern = "slapen|sleep", x = colnames(D))] = "sleep"
     colnames(D)[grep(pattern = "niet-om|wear|worn", x = colnames(D))] = "nonwear"
     colnames(D)[grep(pattern = "light", x = colnames(D))] = "light"
+    if (!"marker" %in% colnames(D)) {
+      colnames(D)[trimws(colnames(D)) == "markering"] = "marker"
+    }
     D = D[, grep(pattern = "time|date|counts|sleep|nonwear|marker|light", x = colnames(D))]
     timestamp_POSIX = as.POSIXct(x = paste(D$date[1:4], D$time[1:4], sep = " "),
                                  format = timeformat,

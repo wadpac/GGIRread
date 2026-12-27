@@ -36,7 +36,10 @@
   }
 }
 \value{
-  \item{data}{Matrix with one or multiple columns}
+  \item{data}{Matrix with one or multiple columns. In CSV exports the Dutch
+    heading \code{Markering} is returned as \code{marker} unless a
+    \code{Marker} column is already present. Other localized headings may
+    require exporting the file in English.}
   \item{epochSize}{epoch size in seconds of data}
   \item{startTime}{POSIXlt format timestamp on which recording starts }
 }
